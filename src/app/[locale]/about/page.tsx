@@ -88,7 +88,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
       <section className="section">
         <div className="section-label">
           <h2 className="eyebrow">02 / {id ? 'Sertifikat Pelatihan' : 'Training Certificates'}</h2>
-          <span className="eyebrow">08</span>
+          <span className="eyebrow">{String(certificates.length).padStart(2, '0')}</span>
         </div>
         <CertificateGallery items={certificates} locale={locale} />
       </section>

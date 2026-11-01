@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useSyncExternalStore } from 'react';
+import { useRef, useSyncExternalStore, type ReactNode } from 'react';
 import Lightbox, { type CaptionsRef } from 'yet-another-react-lightbox';
 import { zoomHidesCaptions } from '@/lib/media-zoom';
 import Zoom from 'yet-another-react-lightbox/plugins/zoom';
@@ -9,7 +9,7 @@ import type { Locale } from '@/lib/i18n';
 import 'yet-another-react-lightbox/styles.css';
 import 'yet-another-react-lightbox/plugins/captions.css';
 import './media-lightbox.css';
-export type MediaSlide = { src: string; alt: string; title?: string; description?: string };
+export type MediaSlide = { src: string; alt: string; title?: string; description?: ReactNode };
 const subscribeMotion = (listener: () => void) => {
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   media.addEventListener('change', listener);

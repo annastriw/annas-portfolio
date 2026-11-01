@@ -2,19 +2,22 @@
 import Image from 'next/image';
 import { useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { ArrowsOutIcon } from '@phosphor-icons/react';
+import { ArrowsOutIcon, ArrowUpRightIcon } from '@phosphor-icons/react';
 import type { Locale } from '@/lib/i18n';
+import type { Certificate } from '@/content/site';
 
 const MediaLightbox = dynamic(() => import('./media-lightbox'), { ssr: false });
-export function CertificateGallery({ items, locale }: { items: string[][]; locale: Locale }) {
+export function CertificateGallery({ items, locale }: { items: Certificate[]; locale: Locale }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const certificate = selected === null ? null : items[selected];
+  const verification = certificate?.[4];
+  const id = locale === 'id';
   return (
     <>
       <div className="certificate-grid">
-        {items.map(([title, issuer, year, file], index) => (
+        {items.map(([title, issuer, year, file, info], index) => (
           <div key={file} data-scene="certificate">
             <button
               className="certificate"
@@ -33,7 +36,7 @@ export function CertificateGallery({ items, locale }: { items: string[][]; local
                   width={640}
                   height={450}
                   sizes="(max-width: 700px) 90vw, (max-width: 1000px) 43vw, 28vw"
-                  alt=""
+                  alt={info?.alt[locale] ?? ''}
                 />
               </span>
               <span className="certificate-copy">
@@ -59,9 +62,21 @@ export function CertificateGallery({ items, locale }: { items: string[][]; local
           slides={[
             {
               src: `/assets/certificates/${certificate[3]}.webp`,
-              alt: certificate[0],
+              alt: verification?.alt[locale] ?? certificate[0],
               title: certificate[0],
-              description: `${certificate[1]} · ${certificate[2]} · ${locale === 'id' ? 'Cubit / ketuk dua kali untuk zoom' : 'Pinch / double-tap to zoom'}`,
+              description: verification ? (
+                <a
+                  className="text-link"
+                  href={verification.verificationUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {id ? 'Verifikasi di Dicoding' : 'Verify on Dicoding'}
+                  <ArrowUpRightIcon data-motion-icon="diagonal" size={16} aria-hidden="true" />
+                </a>
+              ) : (
+                `${certificate[1]} · ${certificate[2]} · ${locale === 'id' ? 'Cubit / ketuk dua kali untuk zoom' : 'Pinch / double-tap to zoom'}`
+              ),
             },
           ]}
           onExited={() => {

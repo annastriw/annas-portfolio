@@ -1,4 +1,4 @@
-import { text } from '../lib/i18n.ts';
+import { text, type Bilingual } from '../lib/i18n.ts';
 
 export const identity = {
   name: 'Annas Tri Widagdo',
@@ -126,7 +126,31 @@ export const thesis = {
   ),
   url: 'https://eprints2.undip.ac.id/id/eprint/59746/',
 };
-export const certificates = [
+export type CertificateVerification = {
+  verificationUrl: string;
+  alt: Bilingual;
+};
+export type Certificate = [
+  title: string,
+  issuer: string,
+  year: string,
+  file: string,
+  verification?: CertificateVerification,
+];
+export const certificates: Certificate[] = [
+  [
+    'Spec-Driven Development dengan Kiro',
+    'Dicoding Indonesia',
+    '2026',
+    'spec-driven-development-dengan-kiro',
+    {
+      verificationUrl: 'https://www.dicoding.com/certificates/07Z6Q4VMRZQR',
+      alt: text(
+        'Dicoding Indonesia certificate of course completion for Annas Tri Widagdo: Spec-Driven Development dengan Kiro.',
+        'Sertifikat kelulusan kelas Dicoding Indonesia atas nama Annas Tri Widagdo: Spec-Driven Development dengan Kiro.',
+      ),
+    },
+  ],
   [
     'CCNA: Enterprise Networking, Security, and Automation',
     'Cisco Networking Academy',
