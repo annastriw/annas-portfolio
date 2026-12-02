@@ -19,6 +19,19 @@ export const identity = {
 
 export const experience = [
   {
+    role: 'IT Software Developer Intern',
+    organization: text(
+      'PT Finusolprima Farma Internasional (a Kalbe Company)',
+      'PT Finusolprima Farma Internasional (a Kalbe Company)',
+    ),
+    period: text('November 2026 – Present', 'November 2026 – Sekarang'),
+    location: text('Bekasi, West Java', 'Bekasi, Jawa Barat'),
+    description: text(
+      'Develop internal applications that support the company’s business processes and day-to-day operations, from gathering user requirements to implementing and testing features.',
+      'Mengembangkan aplikasi internal untuk mendukung proses bisnis dan operasional perusahaan, mulai dari memahami kebutuhan pengguna hingga mengimplementasikan dan menguji fitur.',
+    ),
+  },
+  {
     role: 'Fullstack Developer',
     organization: text('CV Universal Kharisma Globalindo', 'CV Universal Kharisma Globalindo'),
     period: text('January–April 2026', 'Januari–April 2026'),
