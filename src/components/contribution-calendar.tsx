@@ -2,12 +2,12 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { contributionAnchor } from '@/lib/contribution-anchor';
 import type { Locale } from '@/lib/i18n';
-import type { ContributionDay } from '@/lib/github-contributions';
+import type { CombinedContributionDay } from '@/lib/code-contributions';
 export function ContributionCalendar({
   days,
   locale,
 }: {
-  days: ContributionDay[];
+  days: CombinedContributionDay[];
   locale: Locale;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -33,13 +33,21 @@ export function ContributionCalendar({
       timeZone: 'UTC',
     });
     return days.map((day) => {
-      const count =
-        day.count === null || day.count === undefined
-          ? `${locale === 'id' ? 'Tingkat aktivitas' : 'Activity level'} ${day.level}/4`
-          : locale === 'id'
-            ? `${day.count} kontribusi`
-            : `${day.count} contribution${day.count === 1 ? '' : 's'}`;
-      return `${count} ${locale === 'id' ? 'pada' : 'on'} ${format.format(new Date(`${day.date}T12:00:00Z`))}`;
+      const id = locale === 'id';
+      const known = (day.github ?? 0) + (day.gitlab ?? 0);
+      const count = day.count ?? known;
+      const contribution = id ? 'kontribusi' : count === 1 ? 'contribution' : 'contributions';
+      const total =
+        day.count === null && !known
+          ? id
+            ? 'Total tidak tersedia'
+            : 'Total unavailable'
+          : `${day.count === null ? (id ? 'Minimal ' : 'At least ') : ''}${count} ${contribution}`;
+      const unavailable = id ? 'tidak tersedia' : 'unavailable';
+      return {
+        summary: `${total} · ${format.format(new Date(`${day.date}T12:00:00Z`))}`,
+        sources: `GitHub ${day.github ?? unavailable} · GitLab ${day.gitlab ?? unavailable}`,
+      };
     });
   }, [days, locale]);
   function show(index: number, element: HTMLButtonElement) {
@@ -95,8 +103,8 @@ export function ContributionCalendar({
           role="group"
           aria-label={
             locale === 'id'
-              ? 'Kontribusi GitHub per hari; gunakan tombol panah untuk menjelajah'
-              : 'Daily GitHub contributions; use arrow keys to explore'
+              ? 'Kontribusi harian GitHub dan GitLab. Gunakan tombol panah untuk menjelajah.'
+              : 'Daily GitHub and GitLab contributions. Use arrow keys to explore.'
           }
         >
           {Array.from({ length: new Date(`${days[0].date}T12:00:00Z`).getUTCDay() }, (_, i) => (
@@ -108,7 +116,7 @@ export function ContributionCalendar({
               type="button"
               data-level={day.level}
               tabIndex={active === index ? 0 : -1}
-              aria-label={labels[index]}
+              aria-label={labels[index].summary}
               aria-describedby={tooltip?.index === index ? tooltipId : undefined}
               onPointerEnter={(event) => {
                 if (input.current === 'pointer') show(index, event.currentTarget);
@@ -177,7 +185,9 @@ export function ContributionCalendar({
             } as CSSProperties
           }
         >
-          {labels[tooltip.index]}
+          {labels[tooltip.index].summary}
+          <br />
+          {labels[tooltip.index].sources}
         </div>
       )}
     </div>

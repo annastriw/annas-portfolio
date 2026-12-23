@@ -514,6 +514,11 @@ dialog::backdrop {
 [data-level='4'] {
   background: var(--heat4) !important;
 }
+.code-profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
 .github-legend {
   display: flex;
   justify-content: space-between;

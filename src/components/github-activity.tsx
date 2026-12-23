@@ -1,17 +1,29 @@
 import snapshot from '@/content/github.json';
+import gitlabSnapshot from '@/content/gitlab.json';
 import { ContributionCalendar } from './contribution-calendar';
-import type { ContributionDay } from '@/lib/github-contributions';
+import { combineContributions } from '@/lib/code-contributions';
 import { ArrowUpRightIcon } from '@phosphor-icons/react/dist/ssr';
 import { identity } from '@/content/site';
 import type { Locale } from '@/lib/i18n';
 
 export function GitHubActivity({ locale }: { locale: Locale }) {
-  const days = snapshot.days as ContributionDay[];
+  const days = combineContributions(snapshot.days, gitlabSnapshot);
   const events = snapshot.events as { type: string; repo: string; date: string; url: string }[];
+  const id = locale === 'id';
+  const snapshots = [
+    { name: 'GitHub', updatedAt: snapshot.calendarUpdatedAt },
+    { name: 'GitLab', updatedAt: gitlabSnapshot.updatedAt },
+  ];
+  const dateFormat = new Intl.DateTimeFormat(id ? 'id-ID' : 'en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta',
+  });
   return (
     <section className="section container github-section" aria-labelledby="github-heading">
       <div className="section-label">
-        <span className="eyebrow">04 / GitHub</span>
+        <span className="eyebrow">04 / GitHub &amp; GitLab</span>
         <span className="eyebrow">@annastriw</span>
       </div>
       <div className="section-intro" data-scene="heading">
@@ -24,10 +36,21 @@ export function GitHubActivity({ locale }: { locale: Locale }) {
               ? 'Kode, eksperimen, dan proses belajar yang terus berjalan.'
               : 'Code, experiments, and an ongoing learning process.'}
           </p>
-          <a className="text-link" href={identity.github} target="_blank" rel="noreferrer">
-            {locale === 'id' ? 'Lihat di GitHub' : 'View on GitHub'}{' '}
-            <ArrowUpRightIcon data-motion-icon="diagonal" size={20} />
-          </a>
+          <div className="code-profile-links">
+            <a className="text-link" href={identity.github} target="_blank" rel="noreferrer">
+              {id ? 'Lihat di GitHub' : 'View on GitHub'}{' '}
+              <ArrowUpRightIcon data-motion-icon="diagonal" size={20} />
+            </a>
+            <a
+              className="text-link"
+              href="https://gitlab.com/annastriw"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {id ? 'Lihat di GitLab' : 'View on GitLab'}{' '}
+              <ArrowUpRightIcon data-motion-icon="diagonal" size={20} />
+            </a>
+          </div>
         </div>
       </div>
       <div className="github-evidence" data-scene="evidence">
@@ -39,8 +62,8 @@ export function GitHubActivity({ locale }: { locale: Locale }) {
             <div className="github-legend">
               <p>
                 {locale === 'id'
-                  ? 'Kontribusi publik & privat yang ditampilkan GitHub.'
-                  : 'Public & private contributions displayed by GitHub.'}
+                  ? 'Kontribusi harian yang ditampilkan di profil GitHub dan GitLab.'
+                  : 'Daily contributions shown on GitHub and GitLab profiles.'}
               </p>
               <span>
                 {locale === 'id' ? 'Sedikit' : 'Less'}
@@ -56,46 +79,47 @@ export function GitHubActivity({ locale }: { locale: Locale }) {
         ) : (
           <p className="github-fallback">
             {locale === 'id'
-              ? 'Aktivitas terbaru dapat dilihat langsung di profil GitHub saya.'
-              : 'Visit my GitHub profile to see the latest activity.'}
+              ? 'Lihat aktivitas langsung di profil GitHub atau GitLab.'
+              : 'Visit my GitHub or GitLab profile to see activity.'}
           </p>
         )}
         <div className="github-activity-meta">
           {events.length > 0 && (
-            <div className="github-events">
-              {events.map((event, i) => (
-                <a
-                  data-scene="activity"
-                  key={`${event.date}-${i}`}
-                  href={event.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <span className="eyebrow">
-                    {new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                      timeZone: 'Asia/Jakarta',
-                    }).format(new Date(event.date))}
-                  </span>
-                  <span>{event.repo}</span>
-                  <ArrowUpRightIcon data-motion-icon="diagonal" size={16} />
-                </a>
-              ))}
+            <div aria-label={id ? 'Aktivitas terbaru di GitHub' : 'Recent GitHub activity'}>
+              <p className="eyebrow">
+                {id ? 'Aktivitas terbaru di GitHub' : 'Recent GitHub activity'}
+              </p>
+              <div className="github-events">
+                {events.map((event, i) => (
+                  <a
+                    data-scene="activity"
+                    key={`${event.date}-${i}`}
+                    href={event.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <span className="eyebrow">
+                      {new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                        timeZone: 'Asia/Jakarta',
+                      }).format(new Date(event.date))}
+                    </span>
+                    <span>{event.repo}</span>
+                    <ArrowUpRightIcon data-motion-icon="diagonal" size={16} />
+                  </a>
+                ))}
+              </div>
             </div>
           )}
-          {snapshot.updatedAt && (
-            <p className="snapshot-note">
-              {locale === 'id' ? 'Diperbarui saat build' : 'Updated at build'} ·{' '}
-              {new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-                timeZone: 'Asia/Jakarta',
-              }).format(new Date(snapshot.updatedAt))}
-            </p>
-          )}
+          <p className="snapshot-note">
+            {id ? 'Data terakhir' : 'Last synced'} ·{' '}
+            {snapshots
+              .filter(({ updatedAt }) => updatedAt)
+              .map(({ name, updatedAt }) => `${name} ${dateFormat.format(new Date(updatedAt!))}`)
+              .join(' · ')}
+          </p>
         </div>
       </div>
     </section>
